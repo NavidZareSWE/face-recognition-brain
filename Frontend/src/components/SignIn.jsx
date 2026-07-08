@@ -1,5 +1,8 @@
 import { useContext, useState } from "react";
 import { AppContext } from "../../context/AppContext";
+import toast from "react-hot-toast";
+import { apiFetch } from "../utils/errorHandler";
+
 const SignIn = () => {
   const { navigate, BACKEND_URL, loadUser } = useContext(AppContext);
   const [signInEmail, setSignInEmail] = useState("");
@@ -13,21 +16,26 @@ const SignIn = () => {
 
   const onSubmitSignIn = async (e) => {
     e.preventDefault();
-    fetch(BACKEND_URL + "/signin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: signInEmail,
-        password: signInPassword,
-      }),
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.success) {
-          loadUser(data.user);
-          navigate("/home");
-        } else console.log(data);
+    if (!signInEmail || !signInPassword) {
+      toast.error("Please fill in all fields.");
+      return;
+    }
+    try {
+      const data = await apiFetch(BACKEND_URL + "/signin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: signInEmail,
+          password: signInPassword,
+        }),
       });
+      if (data.success) {
+        loadUser(data.user);
+        navigate("/home");
+      }
+    } catch (err) {
+      // Toast already shown by apiFetch
+    }
   };
   return (
     <>

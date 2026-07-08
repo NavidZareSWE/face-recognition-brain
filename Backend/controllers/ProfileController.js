@@ -1,4 +1,6 @@
-const profileHandler = (db) => (req, res) => {
+import { Errors } from "../errors/errorCodes.js";
+
+const profileHandler = (db) => (req, res, next) => {
   const { id } = req.params;
 
   db.select("*")
@@ -6,8 +8,11 @@ const profileHandler = (db) => (req, res) => {
     .where({ id })
     .then((user) => {
       if (user.length) res.json(user[0]);
-      else res.status(400).json("No such user");
+      else return next(Errors.userNotFound());
     })
-    .catch((err) => res.status(400).json("Error getting user"));
+    .catch((err) => {
+      console.error("[Profile Error]", err.message);
+      return next(Errors.dbError("profile"));
+    });
 };
 export { profileHandler };
