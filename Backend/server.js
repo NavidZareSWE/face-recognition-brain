@@ -9,6 +9,7 @@ import { signInHandler } from "./controllers/SignInController.js";
 import { profileHandler } from "./controllers/ProfileController.js";
 import { imageHandler } from "./controllers/ImageController.js";
 import knexConfig from "./config/knex.js";
+import errorHandler from "./middleware/errorHandler.js";
 
 /**********************************
  ********** App Config ************
@@ -30,6 +31,9 @@ app.post("/register", handleRegister(db, bcrypt));
 app.get("/profile/:id", profileHandler(db));
 app.post("/image", imageHandler(db));
 app.use("/api/ai", AIRouter);
+
+// Centralized error handler — must be registered after all routes
+app.use(errorHandler);
 
 // **********************************
 app.listen(port, () => {

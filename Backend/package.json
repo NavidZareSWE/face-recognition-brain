@@ -9,17 +9,18 @@
   "scripts": {
     "server": "nodemon server.js"
   },
-  "devDependencies": {
-    "express": "^4.21.2"
-  },
   "dependencies": {
     "bcrypt": "^5.1.1",
     "body-parser": "^1.20.3",
-    "clarifai-nodejs-grpc": "^11.1.1",
+    "clarifai-nodejs": "^0.4.0",
+    "clarifai-nodejs-grpc": "^11.11.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
-    "knex": "^3.1.0",
-    "nodemon": "^3.1.9",
-    "pg": "^8.13.3"
+    "express": "^4.22.0",
+    "knex": "^3.3.0",
+    "pg": "^8.22.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }

@@ -1,15 +1,26 @@
 import { ClarifaiStub, grpc } from "clarifai-nodejs-grpc";
 import { smartBrainModel } from "../config/Clarifai.js";
-const detectFace = async (req, res) => {
+import { Errors } from "../errors/errorCodes.js";
+
+const detectFace = (req, res, next) => {
   let faceDetects = [];
   const { imgUrl } = req.body;
+
+  if (!imgUrl) {
+    return next(Errors.missingFields(["imgUrl"]));
+  }
 
   const PAT = smartBrainModel.authConfig.pat;
   const USER_ID = smartBrainModel.authConfig.userId;
   const APP_ID = smartBrainModel.authConfig.appId;
-
   const MODEL_ID = smartBrainModel.modelId;
   const MODEL_VERSION_ID = smartBrainModel.modelVersionId;
+
+  if (!PAT || !USER_ID || !APP_ID || !MODEL_ID) {
+    console.error("[Config Error] Missing Clarifai configuration keys.");
+    return next(Errors.missingConfig(["CLARIFAI_API_KEY", "CLARIFAI_USER_ID", "CLARIFAI_APP_ID", "CLARIFAI_MODEL_ID"]));
+  }
+
   const IMAGE_URL = imgUrl;
   ///////////////////////////////////////////////////////////////////////////////////
   // YOU DO NOT NEED TO CHANGE ANYTHING BELOW THIS LINE TO RUN THIS EXAMPLE
@@ -45,16 +56,20 @@ const detectFace = async (req, res) => {
     metadata,
     (err, response) => {
       if (err) {
-        throw new Error(err);
+        console.error("[Clarifai gRPC Error]", err.message);
+        return next(Errors.aiServiceUnavailable());
       }
 
       if (response.status.code !== 10000) {
-        throw new Error(
-          "Post model outputs failed, status: " + response.status.description
-        );
+        console.error("[Clarifai API Error]", response.status.description);
+        return next(Errors.aiServiceError(response.status.description));
       }
 
       const regions = response.outputs[0].data.regions;
+
+      if (!regions || regions.length === 0) {
+        return res.json({ success: true, faceDetects: [] });
+      }
 
       regions.forEach((region) => {
         // Accessing and rounding the bounding box values

@@ -1,5 +1,8 @@
 import { useContext, useState } from "react";
 import { AppContext } from "../../context/AppContext";
+import toast from "react-hot-toast";
+import { apiFetch } from "../utils/errorHandler";
+
 const Register = () => {
   const { navigate, BACKEND_URL, loadUser } = useContext(AppContext);
   const [registerEmail, setEmail] = useState("");
@@ -21,23 +24,27 @@ const Register = () => {
 
   const onRegister = async (e) => {
     e.preventDefault();
-    fetch(BACKEND_URL + "/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: registerEmail,
-        password: registerPassword,
-        name: registerName
-      }),
-    })
-    .then((response) => response.json())
-    .then((user) => {
-      if (user.id){
-      loadUser(user)
+    if (!registerName || !registerEmail || !registerPassword) {
+      toast.error("Please fill in all fields.");
+      return;
+    }
+    try {
+      const user = await apiFetch(BACKEND_URL + "/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: registerEmail,
+          password: registerPassword,
+          name: registerName
+        }),
+      });
+      if (user.id) {
+        loadUser(user);
         navigate("/home");
       }
-      else console.log(user);
-    });
+    } catch (err) {
+      // Toast already shown by apiFetch
+    }
   };
   return (
     <>

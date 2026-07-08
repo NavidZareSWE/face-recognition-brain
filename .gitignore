@@ -1,4 +1,6 @@
+# ============================
 # Logs
+# ============================
 logs
 *.log
 npm-debug.log*
@@ -7,48 +9,202 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# dependencies
+# ============================
+# Node / JS dependencies & build output
+# ============================
 node_modules
 dist
 dist-ssr
+build
 *.local
-*node_modules
 *.pnp
 *.pnp.js
 *.yarn/install-state.gz
-node_modules
-dist
-dist-ssr
-*.local
 
-# Editor directories and files
+# Next.js
+.next/
+out/
+next-env.d.ts
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+
+# Test coverage (Jest / Vitest / nyc)
+coverage
+*.lcov
+.nyc_output
+
+# Caches
+.eslintcache
+.npm
+
+# ============================
+# Editor / IDE
+# ============================
 .vscode/*
-*.vscode
 !.vscode/extensions.json
 .idea
-.DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
 
+# ============================
+# OS files
+# ============================
+.DS_Store
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
 
-# local env files
-*.env*.local
+# ============================
+# Local env files
+# ============================
+.env
+.env.local
+.env*.local
 *.env*
-*.env
 *.local
 
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
+# ============================
+# Certificates (e.g. local SSL certs)
+# ============================
+*.pem
 
-
-# Api Testings
+# ============================
+# Project-specific
+# ============================
 *API_Test
+output
+output/*
+**/output
+createDirs.sh
+*createDirs.sh
+test*.py
+
+# ============================
+# Python — byte-compiled / cache
+# ============================
+__pycache__/
+*.py[codz]
+*$py.class
+*.so
+
+# Distribution / packaging
+.Python
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports (Python)
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py.cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Django
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask
+instance/
+.webassets-cache
+
+# Scrapy
+.scrapy
+
+# Sphinx docs
+docs/_build/
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Jupyter / IPython
+.ipynb_checkpoints
+profile_default/
+ipython_config.py
+
+# Python environments
+.env
+.envrc
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder
+.spyderproject
+.spyproject
+
+# Rope
+.ropeproject
+
+# mkdocs
+/site
+
+# mypy / Pyre / pytype
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+
+# Cython debug
+cython_debug/
+
+# Ruff
+.ruff_cache/
+
+# PyPI config
+.pypirc
+
+# Cursor
+.cursorignore
+.cursorindexingignore
+
+# Marimo
+marimo/_static/
+marimo/_lsp/
+__marimo__/

@@ -1,5 +1,12 @@
-const imageHandler = (db) => (req, res) => {
+import { Errors } from "../errors/errorCodes.js";
+
+const imageHandler = (db) => (req, res, next) => {
   const { id } = req.body;
+
+  if (!id) {
+    return next(Errors.missingFields(["id"]));
+  }
+
   let prevEntries = -1;
   db.select("entries")
     .from("users")
@@ -12,8 +19,11 @@ const imageHandler = (db) => (req, res) => {
     .then((entries) => {
       if (entries !== prevEntries)
         res.json({ success: true, entries: entries[0] });
-      else res.status(400).json("Error Incriminating Entries");
+      else return next(Errors.dbError("increment_entries"));
     })
-    .catch((err) => res.status(400).json("Error"));
+    .catch((err) => {
+      console.error("[Image Entry Error]", err.message);
+      return next(Errors.dbError("increment_entries"));
+    });
 };
 export { imageHandler };

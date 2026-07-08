@@ -2,7 +2,7 @@ import Navigation from "./components/Navigation";
 import { Routes, Route } from "react-router-dom";
 import ParticlesBg from "particles-bg";
 import { useContext, useEffect, useState } from "react";
-import { ToastContainer } from "react-toastify";
+import { Toaster } from "react-hot-toast";
 import MainApp from "./components/MainApp";
 import SignIn from "./components/SignIn";
 import Register from "./components/Register";
@@ -23,7 +23,18 @@ const App = () => {
 
   return (
     <div className="App">
-      <ToastContainer />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 5000,
+          error: {
+            style: {
+              background: "#FEE2E2",
+              color: "#991B1B",
+            },
+          },
+        }}
+      />
       <ParticlesBg color="#ffffff" num={100} type="cobweb" bg={true} />
       {/* <Navigation token={token} setToken={setToken} /> */}
       <Navigation />

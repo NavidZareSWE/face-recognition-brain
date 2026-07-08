@@ -1,21 +1,10 @@
 /* eslint-disable react/prop-types */
 import { useContext, useEffect, useState } from "react";
 import style from "./ImageLinkForm.module.css";
-import { toast } from "react-toastify";
+import toast from "react-hot-toast";
 import { AppContext } from "../../context/AppContext";
+import { apiFetch } from "../utils/errorHandler";
 
-const toastOptions = {
-  error: {
-    position: "top-right",
-    autoClose: 5000,
-    hideProgressBar: false,
-    closeOnClick: true,
-    pauseOnHover: true,
-    draggable: true,
-    progress: undefined,
-    theme: "colored",
-  },
-};
 const isWhitespaceString = (str) => !str.replace(/\s/g, "").length;
 
 const ImageLinkForm = ({ setImageURL, setFaces }) => {
@@ -23,10 +12,10 @@ const ImageLinkForm = ({ setImageURL, setFaces }) => {
   const { BACKEND_URL, user } = useContext(AppContext);
   const isValidURL = (input) => {
     if (input.length === 0) {
-      toast.error("You Haven't Entered Anything!", toastOptions.error);
+      toast.error("You Haven't Entered Anything!");
       return false;
     } else if (isWhitespaceString(input)) {
-      toast.error("Space Only URL's don't exist!", toastOptions.error);
+      toast.error("Space Only URL's don't exist!");
       return false;
     } else {
       try {
@@ -37,7 +26,7 @@ const ImageLinkForm = ({ setImageURL, setFaces }) => {
           setImageURL(input);
           return true;
         } else {
-          toast.error("Invalid URL!", toastOptions.error);
+          toast.error("Invalid URL!");
           return false;
         }
       } catch (error) {
@@ -51,39 +40,37 @@ const ImageLinkForm = ({ setImageURL, setFaces }) => {
   }, [inputValue]);
   const onPictureSubmit = async (input) => {
     if (isValidURL(input)) {
-      fetch(BACKEND_URL + "/api/ai/facedetect", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          imgUrl: inputValue,
-        }),
-      })
-        .then((response) => response.json())
-        .then((data) => {
-          if (data.success) {
-            setFaces(data.faceDetects);
-            fetch(BACKEND_URL + "/image",
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  id: user.id,
-                }),
-              })
-                .then((response) => response.json())
-                .then((data) => {
-                  if (data.success) {
-                    console.log("Number to Update to: ",data.entries.entries)
-                    user.entries = data.entries.entries;
-                    console.log("After Update: ",user.entries)
-                    console.log("User: ", user)
-                  }
-                });
-          } else {
-            toast.error(data.message);
+      try {
+        const data = await apiFetch(BACKEND_URL + "/api/ai/facedetect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            imgUrl: inputValue,
+          }),
+        });
+        if (data.success) {
+          setFaces(data.faceDetects);
+          try {
+            const entryData = await apiFetch(BACKEND_URL + "/image", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                id: user.id,
+              }),
+            });
+            if (entryData.success) {
+              console.log("Number to Update to: ", entryData.entries.entries);
+              user.entries = entryData.entries.entries;
+              console.log("After Update: ", user.entries);
+              console.log("User: ", user);
+            }
+          } catch (entryErr) {
+            // Toast already shown by apiFetch
           }
-        })
-        .catch((err) => console.error(err));
+        }
+      } catch (err) {
+        // Toast already shown by apiFetch
+      }
     }
   };
 
