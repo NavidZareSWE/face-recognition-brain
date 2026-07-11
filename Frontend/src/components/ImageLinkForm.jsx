@@ -79,14 +79,14 @@ const ImageLinkForm = ({ setImageURL, setFaces }) => {
       </p>
       <div className="center">
         <div
-          className={`${style.form} flex w-[700px] text-center p-8 rounded-md shadow-lg`}
+          className={`${style.form} flex w-175 text-center p-8 rounded-md shadow-lg`}
         >
-          <input
-            placeholder="Enter A Valid URL"
-            className="text-lg p-2 w-2/3 pl-4 rounded-lg rounded-r-none"
-            type="text"
-            onChange={(e) => setInputValue(e.target.value)}
-          />
+        <input
+          placeholder="Enter A Valid URL"
+          className="text-lg p-2 w-2/3 pl-4 rounded-lg rounded-r-none bg-white text-gray-900"
+          type="text"
+          onChange={(e) => setInputValue(e.target.value)}
+        />
           <button
             className="w-1/3 transition-all duration-200 text-lg py-2 px-4 text-white bg-purple-400 hover:scale-105 hover:shadow-inner hover:shadow-purple-500 no-underline "
             onClick={() => onPictureSubmit(inputValue)}
