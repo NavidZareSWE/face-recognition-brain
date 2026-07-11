@@ -1,5 +1,6 @@
 import js from '@eslint/js'
 import globals from 'globals'
+import { fixupPluginRules } from '@eslint/compat'
 import react from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
@@ -19,7 +20,7 @@ export default [
     },
     settings: { react: { version: '18.3' } },
     plugins: {
-      react,
+      react: fixupPluginRules(react),
       'react-hooks': reactHooks,
       'react-refresh': reactRefresh,
     },
@@ -33,6 +34,7 @@ export default [
         'warn',
         { allowConstantExport: true },
       ],
+      'react/prop-types': 'off',
     },
   },
 ]

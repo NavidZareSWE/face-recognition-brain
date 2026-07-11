@@ -17,9 +17,10 @@ const App = () => {
   useEffect(() => {
     if (user.id !== "") navigate("/home");
   }, [navigate, user.id]);
+
   useEffect(() => {
     if (user.id === "") navigate("/");
-  }, []);
+  }, [navigate, user.id]);
 
   return (
     <div className="App">

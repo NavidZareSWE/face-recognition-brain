@@ -1,5 +1,5 @@
-/* eslint-disable react/prop-types */
-import { useContext, useEffect, useState } from "react";
+ 
+import { useContext, useState } from "react";
 import style from "./ImageLinkForm.module.css";
 import toast from "react-hot-toast";
 import { AppContext } from "../../context/AppContext";
@@ -9,7 +9,7 @@ const isWhitespaceString = (str) => !str.replace(/\s/g, "").length;
 
 const ImageLinkForm = ({ setImageURL, setFaces }) => {
   const [inputValue, setInputValue] = useState("");
-  const { BACKEND_URL, user } = useContext(AppContext);
+  const { BACKEND_URL, user, setUser } = useContext(AppContext);
   const isValidURL = (input) => {
     if (input.length === 0) {
       toast.error("You Haven't Entered Anything!");
@@ -35,9 +35,7 @@ const ImageLinkForm = ({ setImageURL, setFaces }) => {
     }
     return false;
   };
-  useEffect(() => {
-    setInputValue(inputValue);
-  }, [inputValue]);
+
   const onPictureSubmit = async (input) => {
     if (isValidURL(input)) {
       try {
@@ -60,15 +58,15 @@ const ImageLinkForm = ({ setImageURL, setFaces }) => {
             });
             if (entryData.success) {
               console.log("Number to Update to: ", entryData.entries.entries);
-              user.entries = entryData.entries.entries;
+              setUser(prev => ({ ...prev, entries: entryData.entries.entries }))
               console.log("After Update: ", user.entries);
               console.log("User: ", user);
             }
-          } catch (entryErr) {
+          } catch  {
             // Toast already shown by apiFetch
           }
         }
-      } catch (err) {
+      } catch  {
         // Toast already shown by apiFetch
       }
     }
