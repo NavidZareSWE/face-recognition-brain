@@ -19,18 +19,12 @@
   "overrides": {
     "eslint-plugin-react": {
       "eslint": "$eslint"
-    },
-    "eslint-plugin-react-hooks": {
-      "eslint": "$eslint"
-    },
-    "eslint-plugin-react-refresh": {
-      "eslint": "$eslint"
     }
   },
   "dependencies": {
     "particles-bg": "^2.5.5",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
     "react-hot-toast": "^2.6.0",
     "react-parallax-tilt": "^1.7.333",
     "react-router-dom": "^7.18.1"
@@ -38,8 +32,8 @@
   "devDependencies": {
     "@eslint/compat": "^2.1.0",
     "@eslint/js": "^10.0.1",
-    "@types/react": "^18.3.31",
-    "@types/react-dom": "^18.3.7",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.5.2",
     "eslint": "^10.7.0",
