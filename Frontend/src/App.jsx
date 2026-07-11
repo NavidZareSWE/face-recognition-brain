@@ -8,6 +8,7 @@ import SignIn from "./components/SignIn";
 import Register from "./components/Register";
 import { AppContext } from "../context/AppContext";
 import Welcome from "./components/Welcome";
+import RequireAuth from "./components/RequireAuth";
 
 const App = () => {
   // const { token, setToken, navigate } = useContext(AppContext);
@@ -18,9 +19,7 @@ const App = () => {
     if (user.id !== "") navigate("/home");
   }, [navigate, user.id]);
 
-  useEffect(() => {
-    if (user.id === "") navigate("/");
-  }, [navigate, user.id]);
+
 
   return (
     <div className="App">
@@ -40,19 +39,18 @@ const App = () => {
       {/* <Navigation token={token} setToken={setToken} /> */}
       <Navigation />
       <Routes>
+          {/* Public */}
         <Route key={"/"} path={"/"} element={<Welcome />} />
-        {/* <Route
-          key={MainApp}
-          path={"/home"}
-          element={<MainApp token={token} setImageURL={setImageURL} imageURL={imageURL} />}
-        /> */}
+        <Route key={"signin"} path={"/signin"} element={<SignIn />} />
+        <Route key={"register"} path={"/register"} element={<Register />} />
+        {/* Protected */}
+        <Route element={<RequireAuth user={user} />}>
         <Route
           key={MainApp}
           path={"/home"}
           element={<MainApp setImageURL={setImageURL} imageURL={imageURL} />}
-        />
-        <Route key={"signin"} path={"/signin"} element={<SignIn />} />
-        <Route key={"register"} path={"/register"} element={<Register />} />
+          />
+          </Route>
       </Routes>
     </div>
   );
