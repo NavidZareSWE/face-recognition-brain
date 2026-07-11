@@ -33,7 +33,7 @@ const SignIn = () => {
         loadUser(data.user);
         navigate("/home");
       }
-    } catch (err) {
+    } catch {
       // Toast already shown by apiFetch
     }
   };

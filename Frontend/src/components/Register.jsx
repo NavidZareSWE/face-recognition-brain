@@ -42,7 +42,7 @@ const Register = () => {
         loadUser(user);
         navigate("/home");
       }
-    } catch (err) {
+    } catch {
       // Toast already shown by apiFetch
     }
   };

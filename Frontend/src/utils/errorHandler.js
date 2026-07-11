@@ -61,16 +61,21 @@ const apiFetch = async (url, options = {}) => {
   }
 
   let data;
-  try {
-    data = await response.json();
-  } catch (parseError) {
-    if (!response.ok) {
-      toast.error("An unexpected server error occurred.");
-      throw new Error(`HTTP ${response.status}: Non-JSON error response`);
-    }
-    // If response is ok but not JSON, return raw
-    return null;
+try {
+  data = await response.json();
+} catch (parseError) {
+  if (!response.ok) {
+    toast.error("An unexpected server error occurred.");
+
+    throw new Error(
+      `HTTP ${response.status}: Non-JSON error response`,
+      { cause: parseError }
+    );
   }
+
+  // Response was successful but had no valid JSON body.
+  return null;
+}
 
   if (!response.ok) {
     const message = getUserMessage(data);
