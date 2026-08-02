@@ -1,29 +1,30 @@
 import { Errors } from "../errors/errorCodes.js";
 
-const imageHandler = (db) => (req, res, next) => {
-  const { id } = req.body;
+const imageHandler = (db) => async (req, res, next) => {
+  const raw = req.body.id;
+  const id =
+    typeof raw === "number" || typeof raw === "string" ? Number(raw) : NaN;
 
-  if (!id) {
+  if (!Number.isInteger(id) || id <= 0) {
     return next(Errors.missingFields(["id"]));
   }
 
-  let prevEntries = -1;
-  db.select("entries")
-    .from("users")
-    .where("id", "=", id)
-    .then((arr) => (prevEntries = arr[0].entries));
-  db("users")
-    .where("id", "=", id)
-    .increment("entries", 1)
-    .returning("entries")
-    .then((entries) => {
-      if (entries !== prevEntries)
-        res.json({ success: true, entries: entries[0] });
-      else return next(Errors.dbError("increment_entries"));
-    })
-    .catch((err) => {
-      console.error("[Image Entry Error]", err.message);
-      return next(Errors.dbError("increment_entries"));
-    });
+  try {
+    const rows = await db("users")
+      .where({ id })
+      .increment("entries", 1)
+      .returning(["id", "entries"]);
+
+    if (rows.length === 0) {
+      console.warn(`[Image Entry] No user with id ${id}`);
+      return next(Errors.userNotFound());
+    }
+
+    return res.json({ success: true, entries: rows[0] });
+  } catch (err) {
+    console.error("[Image Entry Error]", err);
+    return next(Errors.dbError("increment_entries"));
+  }
 };
+
 export { imageHandler };

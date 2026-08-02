@@ -502,14 +502,15 @@
 }
 .reticle__tag {
   position: absolute;
-  top: -1.4rem;
+  bottom: calc(100% + 4px);
   left: -1px;
+  line-height: 1.5;
   font-family: var(--font-mono);
   font-size: 0.62rem;
   letter-spacing: 0.04em;
   color: var(--accent-ink);
   background: var(--signal);
-  padding: 1px 5px;
+  padding: 2px 6px 2px 6px;
   border-radius: 4px;
   white-space: nowrap;
 }
