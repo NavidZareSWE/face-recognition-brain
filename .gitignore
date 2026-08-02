@@ -87,6 +87,7 @@ output/*
 createDirs.sh
 *createDirs.sh
 test*.py
+Frontend/public/models/
 
 # ============================
 # Python — byte-compiled / cache
@@ -209,3 +210,4 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
