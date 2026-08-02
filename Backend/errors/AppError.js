@@ -1,6 +1,6 @@
 class AppError extends Error {
-  constructor(statusCode, code, message, details = null) {
-    super(message, { cause });
+  constructor(statusCode, code, message, details = null, cause = undefined){
+    super(message, cause ? { cause } : undefined);
 
     this.statusCode = statusCode;
     this.code = code;

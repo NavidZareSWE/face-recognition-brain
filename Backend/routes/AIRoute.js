@@ -1,8 +1,10 @@
 import express from "express";
-import { detectFace } from "../controllers/AIControllers.js";
+import { proxyImage } from "../controllers/ProxyController.js";
 
-// Create a new Router object to handle routes related to AI operations
+// Routes related to the in-browser face detector.
+// Detection itself runs client-side (TensorFlow.js); this router only proxies
+// the source image so the browser can read its pixels without CORS problems.
 const AIRouter = express.Router();
-AIRouter.post("/facedetect", detectFace);
+AIRouter.get("/proxy-image", proxyImage);
 
 export default AIRouter;

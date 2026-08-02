@@ -1,7 +1,6 @@
 import Navigation from "./components/Navigation";
 import { Routes, Route } from "react-router-dom";
-import ParticlesBg from "particles-bg";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect } from "react";
 import { Toaster } from "react-hot-toast";
 import MainApp from "./components/MainApp";
 import SignIn from "./components/SignIn";
@@ -11,47 +10,42 @@ import Welcome from "./components/Welcome";
 import RequireAuth from "./components/RequireAuth";
 
 const App = () => {
-  // const { token, setToken, navigate } = useContext(AppContext);
   const { navigate, user } = useContext(AppContext);
-  const [imageURL, setImageURL] = useState("");
 
   useEffect(() => {
     if (user.id !== "") navigate("/home");
   }, [navigate, user.id]);
 
-
-
   return (
-    <div className="App">
+    <div className="app-shell">
       <Toaster
         position="top-right"
         toastOptions={{
           duration: 5000,
-          error: {
-            style: {
-              background: "#FEE2E2",
-              color: "#991B1B",
-            },
+          style: {
+            background: "#141b24",
+            color: "#e8eef5",
+            border: "1px solid #253040",
+            fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+            fontSize: "0.85rem",
           },
+          error: { iconTheme: { primary: "#ff6b6b", secondary: "#141b24" } },
+          success: { iconTheme: { primary: "#4fe3c1", secondary: "#141b24" } },
         }}
       />
-      <ParticlesBg color="#ffffff" num={100} type="cobweb" bg={true} />
-      {/* <Navigation token={token} setToken={setToken} /> */}
       <Navigation />
-      <Routes>
+      <main className="app-main">
+        <Routes>
           {/* Public */}
-        <Route key={"/"} path={"/"} element={<Welcome />} />
-        <Route key={"signin"} path={"/signin"} element={<SignIn />} />
-        <Route key={"register"} path={"/register"} element={<Register />} />
-        {/* Protected */}
-        <Route element={<RequireAuth user={user} />}>
-        <Route
-          key={MainApp}
-          path={"/home"}
-          element={<MainApp setImageURL={setImageURL} imageURL={imageURL} />}
-          />
+          <Route key={"/"} path={"/"} element={<Welcome />} />
+          <Route key={"signin"} path={"/signin"} element={<SignIn />} />
+          <Route key={"register"} path={"/register"} element={<Register />} />
+          {/* Protected */}
+          <Route element={<RequireAuth user={user} />}>
+            <Route key={"home"} path={"/home"} element={<MainApp />} />
           </Route>
-      </Routes>
+        </Routes>
+      </main>
     </div>
   );
 };

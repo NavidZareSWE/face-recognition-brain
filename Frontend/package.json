@@ -1,13 +1,15 @@
 {
-  "name": "Face-Recognition-Brain",
+  "name": "Smart-Brain",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "setup:models": "node scripts/copy-models.mjs",
+    "postinstall": "node scripts/copy-models.mjs",
     "remove-dotGit": "rm -rf .git",
     "init-struct": "bash createDirs.sh",
     "pretty": "npx prettier . --write",
@@ -23,11 +25,10 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.2",
-    "particles-bg": "^2.5.5",
+    "@vladmandic/face-api": "^1.5.7",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-hot-toast": "^2.6.0",
-    "react-parallax-tilt": "^1.7.333",
     "react-router-dom": "^7.18.1"
   },
   "devDependencies": {
