@@ -365,6 +365,61 @@
   }
 }
 
+/* ---------- transport controls ----------
+   Square keys, deliberately not the pill shape the rest of the UI uses: these
+   are hardware-style transport buttons (stop / resume / start over) and the
+   different silhouette is what makes the cluster readable at a glance. */
+.ctrl {
+  --ctrl-tint: var(--muted);
+  display: inline-grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--ctrl-tint);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease,
+    transform 0.12s ease, box-shadow 0.16s ease;
+}
+.ctrl:hover {
+  color: var(--ctrl-tint);
+  border-color: var(--ctrl-tint);
+  background: color-mix(in srgb, var(--ctrl-tint) 14%, var(--panel-2));
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -14px var(--ctrl-tint);
+}
+.ctrl:active {
+  transform: scale(0.94);
+  box-shadow: none;
+}
+.ctrl:focus-visible {
+  outline: 2px solid var(--ctrl-tint);
+  outline-offset: 2px;
+}
+.ctrl svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.ctrl--stop {
+  --ctrl-tint: var(--danger);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+}
+.ctrl--resume {
+  --ctrl-tint: var(--signal);
+  color: var(--signal);
+  border-color: color-mix(in srgb, var(--signal) 45%, var(--line));
+}
+.ctrl--reset {
+  --ctrl-tint: var(--muted);
+}
+
 /* Shown after the user interrupts a scan. */
 .scan-form__resume {
   display: flex;
@@ -375,6 +430,17 @@
   margin-top: 0.9rem;
   padding-top: 0.9rem;
   border-top: 1px solid var(--line-soft);
+  animation: resumeIn 0.22s ease-out both;
+}
+@keyframes resumeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 .scan-form__resume-text {
   font-family: var(--font-mono);
@@ -383,7 +449,7 @@
 }
 .scan-form__resume-actions {
   display: flex;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 
 /* ---------- viewport (the signature) ---------- */
@@ -460,53 +526,72 @@
   /* Dissolve rather than cut. MainApp holds status at "revealing" for the
      length of this transition before it mounts the boxes. */
   transition: opacity 0.45s ease-out;
+  /* Tell the engine nothing inside this box affects layout or paint outside
+     it, so the sweeping child can be rasterized and moved on its own.
+     https://developer.mozilla.org/en-US/docs/Web/CSS/contain */
+  contain: layout paint;
 }
 .scanline--out {
   opacity: 0;
 }
 
-/* The sweeping element is full-height and carries the line as a background at
-   its bottom edge, so it can be moved with translateY alone.
+/* The sweeping element is full-height and carries the head line at its bottom
+   edge, so it can be moved with transform alone.
 
-   The previous version animated `top`, which is a layout property: every frame
-   had to be produced by the main thread, and the main thread is busy running
-   the model. That is why the sweep froze for the length of the forward pass.
-   transform and opacity can be handled by the compositor instead, so the
-   animation keeps running while the main thread is blocked.
+   The original animated `top`, a layout property: every frame had to come from
+   the main thread, and the main thread is running the model. transform and
+   opacity can be handled by the compositor instead.
    https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/CSS_JavaScript_animation_performance
    https://web.dev/articles/animations-overview */
-.scanline::after {
-  content: "";
+.scanline__sweep {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
   height: 100%;
   background:
+    /* head: a 2px bright line pinned to the bottom edge */
     linear-gradient(90deg, transparent, var(--signal), transparent) bottom left /
       100% 2px no-repeat,
-    linear-gradient(0deg, rgba(79, 227, 193, 0.3), transparent 14%) bottom left /
-      100% 100% no-repeat;
-  will-change: transform;
-  animation: sweep 1.4s ease-in-out infinite;
+    /* trail: a short fade above the head, so the head reads as leading */
+    linear-gradient(0deg, rgba(79, 227, 193, 0.26), transparent 90px) bottom
+      left / 100% 100% no-repeat;
+  /* translateZ(0) alongside will-change: belt and braces for promoting this to
+     its own layer, so moving it never repaints the image underneath. */
+  transform: translate3d(0, -100%, 0);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  animation: sweep 1.6s linear infinite;
 }
 
-/* A percentage in translateY resolves against the element's own height, which
-   here is the full frame: -100% parks the line on the top edge, 0% on the
+/* One continuous top-to-bottom pass, not a ping-pong.
+
+   The previous keyframes ran -100% -> 0 -> -100% on `ease-in-out`, which put a
+   full deceleration and a direction reversal at each end: two dead stops per
+   cycle, which reads as stutter even when every frame is being delivered on
+   time. A linear sweep that fades out at the bottom and back in at the top has
+   no reversal to stall on, and the fade hides the wrap.
+
+   A percentage in translateY resolves against the element's own height, which
+   here is the full frame: -100% parks the head on the top edge, 0% on the
    bottom edge. */
 @keyframes sweep {
   0% {
     transform: translate3d(0, -100%, 0);
+    opacity: 0;
   }
-  50% {
-    transform: translate3d(0, 0, 0);
+  10% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
   }
   100% {
-    transform: translate3d(0, -100%, 0);
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
   }
 }
 
-/* detection box drawn as corner brackets + confidence tag */
 .reticle {
   position: absolute;
   border: 1px solid rgba(79, 227, 193, 0.35);
@@ -623,13 +708,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .viewport-skeleton,
-  .reticle {
+  .reticle,
+  .ctrl {
     animation: none;
+    transition: none;
   }
-  /* Hold the line still at mid-frame instead of hiding it: it is the only
+  /* Hold the head still at mid-frame instead of hiding it: it is the only
      indication that a scan is running. */
-  .scanline::after {
+  .scanline__sweep {
     animation: none;
+    opacity: 1;
     transform: translate3d(0, -50%, 0);
   }
   .scanline {
