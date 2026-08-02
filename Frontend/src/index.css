@@ -1,12 +1,5 @@
 @import "tailwindcss";
 
-/* ============================================================
-   SmartBrain — an in-browser face-detection console
-   Design system: dark instrument panel, viewfinder framing,
-   mono readouts. The image viewport is the hero; everything
-   else stays quiet.
-   ============================================================ */
-
 :root {
   --bg: #0b0e13;
   --bg-soft: #0f141b;
@@ -372,6 +365,27 @@
   }
 }
 
+/* Shown after the user interrupts a scan. */
+.scan-form__resume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line-soft);
+}
+.scan-form__resume-text {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.scan-form__resume-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
 /* ---------- viewport (the signature) ---------- */
 .viewport {
   position: relative;
@@ -428,6 +442,13 @@
   border-radius: var(--radius-sm);
 }
 
+/* Positioning context for the scan line and the detection boxes. Both are
+   placed in percentages of this box, which is exactly the image's size. */
+.viewport__stage {
+  position: relative;
+  line-height: 0;
+}
+
 /* scan-line sweep shown while detecting */
 .scanline {
   position: absolute;
@@ -435,31 +456,53 @@
   pointer-events: none;
   overflow: hidden;
   border-radius: var(--radius-sm);
+  opacity: 1;
+  /* Dissolve rather than cut. MainApp holds status at "revealing" for the
+     length of this transition before it mounts the boxes. */
+  transition: opacity 0.45s ease-out;
 }
+.scanline--out {
+  opacity: 0;
+}
+
+/* The sweeping element is full-height and carries the line as a background at
+   its bottom edge, so it can be moved with translateY alone.
+
+   The previous version animated `top`, which is a layout property: every frame
+   had to be produced by the main thread, and the main thread is busy running
+   the model. That is why the sweep froze for the length of the forward pass.
+   transform and opacity can be handled by the compositor instead, so the
+   animation keeps running while the main thread is blocked.
+   https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/CSS_JavaScript_animation_performance
+   https://web.dev/articles/animations-overview */
 .scanline::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--signal),
-    transparent
-  );
-  box-shadow: 0 0 12px 2px rgba(79, 227, 193, 0.6);
+  top: 0;
+  height: 100%;
+  background:
+    linear-gradient(90deg, transparent, var(--signal), transparent) bottom left /
+      100% 2px no-repeat,
+    linear-gradient(0deg, rgba(79, 227, 193, 0.3), transparent 14%) bottom left /
+      100% 100% no-repeat;
+  will-change: transform;
   animation: sweep 1.4s ease-in-out infinite;
 }
+
+/* A percentage in translateY resolves against the element's own height, which
+   here is the full frame: -100% parks the line on the top edge, 0% on the
+   bottom edge. */
 @keyframes sweep {
   0% {
-    top: 4%;
+    transform: translate3d(0, -100%, 0);
   }
   50% {
-    top: 96%;
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    top: 4%;
+    transform: translate3d(0, -100%, 0);
   }
 }
 
@@ -470,7 +513,18 @@
   background: rgba(79, 227, 193, 0.06);
   animation: reticleIn 0.25s ease-out both;
 }
-.reticle span {
+
+/* Scoped to the four bracket spans by class.
+
+   This used to read `.reticle span`, which also matched `.reticle__tag` - and
+   at (0,1,1) it outranked the (0,1,0) `.reticle__tag` rule, so the tag was
+   forced to 12x12 with a border. Its mint background covered a 12px square
+   while `white-space: nowrap` let the text run out over the image, which is
+   why the label never looked filled. */
+.reticle > .tl,
+.reticle > .tr,
+.reticle > .bl,
+.reticle > .br {
   position: absolute;
   width: 12px;
   height: 12px;
@@ -504,13 +558,22 @@
   position: absolute;
   bottom: calc(100% + 4px);
   left: -1px;
+  /* Explicit resets so the label can never inherit the bracket geometry again,
+     whatever order these rules end up in. An absolutely positioned box with
+     width/height auto shrink-wraps its text, which is what makes the mint
+     background cover the whole "FACE - 98%" string. */
+  width: auto;
+  height: auto;
+  min-width: 0;
+  border: 0;
+  display: inline-block;
   line-height: 1.5;
   font-family: var(--font-mono);
   font-size: 0.62rem;
   letter-spacing: 0.04em;
   color: var(--accent-ink);
   background: var(--signal);
-  padding: 2px 6px 2px 6px;
+  padding: 2px 6px;
   border-radius: 4px;
   white-space: nowrap;
 }
@@ -559,9 +622,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scanline::after,
   .viewport-skeleton,
   .reticle {
     animation: none;
+  }
+  /* Hold the line still at mid-frame instead of hiding it: it is the only
+     indication that a scan is running. */
+  .scanline::after {
+    animation: none;
+    transform: translate3d(0, -50%, 0);
+  }
+  .scanline {
+    transition: none;
   }
 }

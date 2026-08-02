@@ -32,6 +32,7 @@ const handleRegister = (db, bcrypt) => async (req, res, next) => {
             .insert({
               name: name,
               email: loginEmail[0].email,
+              entries: 0,
               joined: new Date(),
             })
             .then((user) => res.json(user[0]))
