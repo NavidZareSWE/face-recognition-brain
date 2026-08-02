@@ -20,7 +20,7 @@ const Navigation = () => {
 
   const brand = (
     <div
-      className="brand"
+      className="brand cursor-pointer"
       onClick={() => navigate(signedIn ? "/home" : "/")}
       role="button"
       tabIndex={0}
