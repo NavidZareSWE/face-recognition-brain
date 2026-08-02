@@ -89,4 +89,4 @@ try {
   return data;
 };
 
-export { apiFetch, getUserMessage };
+export { apiFetch,  };
