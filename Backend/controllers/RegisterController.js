@@ -7,7 +7,15 @@ const hashPassword = async (password, bcrypt) => {
 };
 
 const handleRegister = (db, bcrypt) => async (req, res, next) => {
-  const { name, email, password } = req.body;
+  const { name, password } = req.body;
+  // Reject non-string "email" values and normalize casing/whitespace before
+  // it's ever used in a query or stored, so it always matches SignIn's
+  // lookup regardless of how the user typed it.
+  const email =
+    typeof req.body.email === "string"
+      ? req.body.email.trim().toLowerCase()
+      : null;
+
   if (!name || !email || !password)
     return next(Errors.missingFields(["name", "email", "password"]));
 
