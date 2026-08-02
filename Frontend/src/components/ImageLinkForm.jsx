@@ -1,6 +1,7 @@
 import { useContext, useState } from "react";
 import toast from "react-hot-toast";
 import { AppContext } from "../../context/AppContext";
+import ControlButton from "./ScanControls";
 
 const isWhitespaceString = (str) => !str.replace(/\s/g, "").length;
 
@@ -59,9 +60,7 @@ const ImageLinkForm = ({ onScan, onCancel, onResume, onReset, busy, cancelled })
           {busy ? "Scanning…" : "Detect faces"}
         </button>
         {busy && (
-          <button className="btn btn--ghost" onClick={onCancel}>
-            Cancel scan
-          </button>
+          <ControlButton kind="stop" label="Cancel scan" onClick={onCancel} />
         )}
       </div>
 
@@ -71,12 +70,12 @@ const ImageLinkForm = ({ onScan, onCancel, onResume, onReset, busy, cancelled })
             Scan cancelled. Resume it, start over, or paste a different URL.
           </span>
           <div className="scan-form__resume-actions">
-            <button className="btn btn--primary" onClick={onResume}>
-              Resume scan
-            </button>
-            <button className="btn btn--ghost" onClick={onReset}>
-              Start over
-            </button>
+            <ControlButton
+              kind="resume"
+              label="Resume scan"
+              onClick={onResume}
+            />
+            <ControlButton kind="reset" label="Start over" onClick={onReset} />
           </div>
         </div>
       )}
