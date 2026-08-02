@@ -4,11 +4,26 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/Psychology.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SmartBrain</title>
+    <meta
+      name="description"
+      content="SmartBrain — detect faces in any image, right in your browser. No upload, no API key."
+    />
+    <title>SmartBrain · Face Detector</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>
-    <script>global = window; process='test';</script>
+    <!-- Minimal browser shims some TensorFlow.js builds expect. -->
+    <script>
+      window.global = window;
+      window.process = window.process || { env: {} };
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

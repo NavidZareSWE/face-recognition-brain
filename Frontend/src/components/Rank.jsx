@@ -1,17 +1,29 @@
 import { useContext } from "react";
 import { AppContext } from "../../context/AppContext";
 
+const STATUS_LABEL = {
+  idle: "Ready",
+  loading: "Loading image…",
+  detecting: "Detecting…",
+  done: "Detection complete",
+  error: "Detection failed",
+};
 
-const Rank = () => {
+const Rank = ({ status = "idle" }) => {
   const { user } = useContext(AppContext);
 
   return (
-    <div className="centerAll">
-      <div className="text-white text-2xl tracking-tight">
-        {`${user.name}, your current rank is`}&nbsp;&nbsp;
+    <div className="panel status-strip">
+      <div>
+        <p className="eyebrow">{STATUS_LABEL[status] || "Ready"}</p>
+        <div className="status-strip__greeting">
+          Hi {user.name || "there"}
+        </div>
       </div>
-      {/* FIX THIS BUGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG */}
-      <div className="text-white text-5xl">{Number(user.entries) + 1}</div>
+      <div className="stat">
+        <span className="stat__label">Scans</span>
+        <span className="stat__value">{Number(user.entries) || 0}</span>
+      </div>
     </div>
   );
 };

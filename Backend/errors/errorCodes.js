@@ -77,6 +77,11 @@ const Errors = {
       "An unexpected error occurred. Please try again later."
     ),
 
+  invalidInput: (detail) =>
+    new AppError(400, ErrorCodes.VALIDATION_ERROR, "Invalid input.", {
+      detail,
+    }),
+
   missingConfig: (keys) =>
     new AppError(
       500,

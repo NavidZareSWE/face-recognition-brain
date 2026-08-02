@@ -1,6 +1,6 @@
 {
   "name": "backend",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "",
   "license": "ISC",
   "author": "",
@@ -12,8 +12,6 @@
   "dependencies": {
     "bcrypt": "^5.1.1",
     "body-parser": "^1.20.3",
-    "clarifai-nodejs": "^0.4.0",
-    "clarifai-nodejs-grpc": "^11.11.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.22.0",

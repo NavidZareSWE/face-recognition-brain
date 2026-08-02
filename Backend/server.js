@@ -11,6 +11,7 @@ import { imageHandler } from "./controllers/ImageController.js";
 import knexConfig from "./config/knex.js";
 import errorHandler from "./middleware/errorHandler.js";
 
+
 /**********************************
  ********** App Config ************
  ********************************** */
