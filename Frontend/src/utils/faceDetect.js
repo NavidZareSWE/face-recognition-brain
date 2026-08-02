@@ -61,11 +61,40 @@ const nextFrame = () =>
     }
   });
 
-const base64ToArrayBuffer = (base64) => {
+/**
+ * Hands control back to the browser mid-loop.
+ *
+ * scheduler.yield() is the purpose-built API and keeps this task at the front
+ * of the queue when it resumes; setTimeout is the fallback everywhere else.
+ * https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/yield
+ */
+const yieldToBrowser = () => {
+  if (typeof scheduler !== "undefined" && typeof scheduler.yield === "function") {
+    return scheduler.yield();
+  }
+  return new Promise((resolve) => setTimeout(resolve, 0));
+};
+
+/**
+ * Decodes base64 to an ArrayBuffer without holding the main thread.
+ *
+ * The weight payload is ~7.5 MB of base64, and a single tight loop over it is
+ * one uninterruptible task long enough to drop frames - which is exactly the
+ * kind of stall this file is trying to avoid elsewhere. Yielding between
+ * chunks lets the browser paint in the gaps. atob() itself is fast; the
+ * per-character copy is the expensive part.
+ */
+const base64ToArrayBuffer = async (base64) => {
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) {
-    bytes[i] = binary.charCodeAt(i);
+  const CHUNK = 1 << 18; // 256 KB per slice
+
+  for (let start = 0; start < binary.length; start += CHUNK) {
+    const end = Math.min(start + CHUNK, binary.length);
+    for (let i = start; i < end; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    if (end < binary.length) await yieldToBrowser();
   }
   return bytes.buffer;
 };
@@ -116,7 +145,7 @@ const fetchShard = async (url, signal) => {
       );
     }
 
-    const buffer = base64ToArrayBuffer(payload.data);
+    const buffer = await base64ToArrayBuffer(payload.data);
 
     if (payload.byteLength && buffer.byteLength !== payload.byteLength) {
       throw new ModelLoadError(
@@ -265,12 +294,24 @@ export const loadModels = (signal) => {
 
 /**
  * Starts the download in the background so the first scan doesn't pay for it.
- * Safe to call more than once; errors surface later, on the real detection.
+ *
+ * Deferred to idle time: this kicks off on mount, and both the fetch handling
+ * and the warm-up inference want main-thread time that the initial render has
+ * a better claim on. Safe to call more than once; errors surface later, on the
+ * real detection.
+ * https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback
  */
 export const prefetchModels = () => {
-  loadModels().catch(() => {
-    /* reported when a detection is actually requested */
-  });
+  const start = () =>
+    loadModels().catch(() => {
+      /* reported when a detection is actually requested */
+    });
+
+  if (typeof requestIdleCallback === "function") {
+    requestIdleCallback(start, { timeout: 2000 });
+  } else {
+    setTimeout(start, 300);
+  }
 };
 
 /**

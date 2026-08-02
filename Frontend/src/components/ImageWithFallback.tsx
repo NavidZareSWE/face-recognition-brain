@@ -129,7 +129,9 @@ export default function ImageWithFallback({
       />
 
       {scanning && !isFallback && (
-        <div className={`scanline${dissolving ? " scanline--out" : ""}`} />
+        <div className={`scanline${dissolving ? " scanline--out" : ""}`}>
+          <div className="scanline__sweep" />
+        </div>
       )}
 
       {showBoxes &&
