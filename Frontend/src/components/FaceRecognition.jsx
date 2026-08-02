@@ -7,8 +7,11 @@ const FaceRecognition = ({
   imageURL,
   faces,
   status,
+  runKey,
+  signal,
   onDetectStart,
   onFaces,
+  onCancelled,
   onError,
 }) => {
   if (imageURL === "") return null;
@@ -26,8 +29,11 @@ const FaceRecognition = ({
               src={imageURL}
               faces={faces}
               status={status}
+              runKey={runKey}
+              signal={signal}
               onDetectStart={onDetectStart}
               onFaces={onFaces}
+              onCancelled={onCancelled}
               onError={onError}
             />
           </Suspense>

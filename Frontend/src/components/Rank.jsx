@@ -5,7 +5,9 @@ const STATUS_LABEL = {
   idle: "Ready",
   loading: "Loading image…",
   detecting: "Detecting…",
+  revealing: "Drawing results…",
   done: "Detection complete",
+  cancelled: "Scan cancelled",
   error: "Detection failed",
 };
 
@@ -16,9 +18,7 @@ const Rank = ({ status = "idle" }) => {
     <div className="panel status-strip">
       <div>
         <p className="eyebrow">{STATUS_LABEL[status] || "Ready"}</p>
-        <div className="status-strip__greeting">
-          Hi {user.name || "there"}
-        </div>
+        <div className="status-strip__greeting">Hi {user.name || "there"}</div>
       </div>
       <div className="stat">
         <span className="stat__label">Scans</span>

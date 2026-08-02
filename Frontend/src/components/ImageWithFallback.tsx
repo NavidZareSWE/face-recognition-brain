@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { detectFaces } from "../utils/faceDetect";
+import { detectFaces, isCancelled } from "../utils/faceDetect";
 
 type Face = {
   topRow: number;
@@ -13,8 +13,13 @@ interface Props extends React.ImgHTMLAttributes<HTMLImageElement> {
   fallback: string;
   faces: Face[];
   status?: string;
+  /** Bumped by the parent to re-run detection on the image already loaded. */
+  runKey?: number;
+  /** Aborts the in-flight load/detection. */
+  signal?: AbortSignal;
   onDetectStart?: () => void;
   onFaces?: (faces: Face[]) => void;
+  onCancelled?: () => void;
   onError?: (err: unknown) => void;
 }
 
@@ -23,91 +28,93 @@ export default function ImageWithFallback({
   src,
   faces,
   status,
+  runKey = 0,
+  signal,
   onDetectStart,
   onFaces,
+  onCancelled,
   onError,
   ...props
 }: Props) {
   const [imgSrc, setImgSrc] = useState<string | undefined>(src);
   const [isFallback, setIsFallback] = useState(false);
-  const [boxes, setBoxes] = useState<React.ReactElement[]>([]);
+  const [decoded, setDecoded] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
+
+  // Callbacks change identity on every parent render. Reading them through a
+  // ref keeps them out of the detection effect's dependencies, so a parent
+  // re-render can't restart a scan that's already running.
+  const handlers = useRef({ onDetectStart, onFaces, onCancelled, onError });
+  handlers.current = { onDetectStart, onFaces, onCancelled, onError };
 
   // Reset when a new image is requested.
   useEffect(() => {
     setImgSrc(src);
     setIsFallback(false);
+    setDecoded(false);
   }, [src]);
 
-  // Position bracket reticles over the rendered image from normalized coords.
+  // Detection runs from an effect rather than straight out of `onLoad`, so a
+  // resume (a bumped `runKey`) can re-run it against the same loaded image.
   useEffect(() => {
+    if (!decoded || isFallback) return;
     const image = imgRef.current;
     if (!image) return;
 
-    const draw = () => {
-      const rect = image.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const { width, height } = rect;
+    let stale = false;
 
-      const drawn = faces.map((face, index) => {
-        const style: React.CSSProperties = {
-          top: face.topRow * height,
-          left: face.leftCol * width,
-          right: width - face.rightCol * width,
-          bottom: height - face.bottomRow * height,
-        };
-        const pct =
-          face.score != null ? `${Math.round(face.score * 100)}%` : "detected";
-        return (
-          <div key={index} className="reticle" style={style}>
-            <span className="tl" />
-            <span className="tr" />
-            <span className="bl" />
-            <span className="br" />
-            <span className="reticle__tag">FACE · {pct}</span>
-          </div>
-        );
-      });
-      setBoxes(drawn);
+    (async () => {
+      try {
+        handlers.current.onDetectStart?.();
+        const detected = await detectFaces(image, { signal });
+        if (!stale) handlers.current.onFaces?.(detected);
+      } catch (err) {
+        if (stale) return;
+        if (isCancelled(err)) {
+          handlers.current.onCancelled?.();
+          return;
+        }
+        console.error("[Face detection]", err);
+        handlers.current.onError?.(err);
+      }
+    })();
+
+    return () => {
+      stale = true;
     };
-
-    draw();
-    window.addEventListener("resize", draw);
-    return () => window.removeEventListener("resize", draw);
-  }, [faces]);
+  }, [decoded, runKey, isFallback, signal]);
 
   const handleLoad = async () => {
     if (isFallback) return;
     const image = imgRef.current;
     if (!image) return;
-    try {
-      // Ensure pixels are decoded before running the model.
-      if (image.decode) {
-        try {
-          await image.decode();
-        } catch {
-          /* decode not critical; onLoad already fired */
-        }
+    // Ensure pixels are decoded before the model reads them.
+    if (image.decode) {
+      try {
+        await image.decode();
+      } catch {
+        /* decode is best-effort; onLoad already fired */
       }
-      onDetectStart?.();
-      const detected = await detectFaces(image);
-      onFaces?.(detected);
-    } catch (err) {
-      console.error("[Face detection]", err);
-      onError?.(err);
     }
+    setDecoded(true);
   };
 
   const handleError = () => {
     setImgSrc(fallback);
     setIsFallback(true);
-    onError?.(new Error("Image failed to load"));
+    setDecoded(false);
+    handlers.current.onError?.(new Error("Image failed to load"));
   };
 
-  const scanning = status === "loading" || status === "detecting";
+  const scanning =
+    status === "loading" || status === "detecting" || status === "revealing";
+  // During "revealing" the line is still mounted but transitioning to zero
+  // opacity, so the sweep never stops mid-stroke - it dissolves.
+  const dissolving = status === "revealing";
+  const showBoxes = !isFallback && status !== "revealing";
 
   return (
-    <div style={{ position: "relative", lineHeight: 0 }}>
+    <div className="viewport__stage">
       <img
         key={imgSrc}
         ref={imgRef}
@@ -120,8 +127,38 @@ export default function ImageWithFallback({
         alt="Scanned input"
         {...props}
       />
-      {scanning && !isFallback && <div className="scanline" />}
-      {!isFallback && boxes}
+
+      {scanning && !isFallback && (
+        <div className={`scanline${dissolving ? " scanline--out" : ""}`} />
+      )}
+
+      {showBoxes &&
+        faces.map((face, index) => (
+          <div
+            key={index}
+            className="reticle"
+            style={{
+              // Percentages instead of measured pixels: the box tracks the
+              // image through any resize without a listener or a re-render.
+              left: `${face.leftCol * 100}%`,
+              top: `${face.topRow * 100}%`,
+              width: `${(face.rightCol - face.leftCol) * 100}%`,
+              height: `${(face.bottomRow - face.topRow) * 100}%`,
+              animationDelay: `${index * 60}ms`,
+            }}
+          >
+            <span className="tl" />
+            <span className="tr" />
+            <span className="bl" />
+            <span className="br" />
+            <span className="reticle__tag">
+              FACE ·{" "}
+              {face.score != null
+                ? `${Math.round(face.score * 100)}%`
+                : "detected"}
+            </span>
+          </div>
+        ))}
     </div>
   );
 }

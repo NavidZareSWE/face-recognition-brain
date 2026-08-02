@@ -14,7 +14,7 @@ const ReticleGlyph = () => (
 );
 
 const Navigation = () => {
-  const { navigate, user, loadUser } = useContext(AppContext);
+  const { navigate, user, signOut  } = useContext(AppContext);
 
   const signedIn = user.id !== "";
 
@@ -33,12 +33,6 @@ const Navigation = () => {
       </span>
     </div>
   );
-
-  const signOut = () => {
-    loadUser({ id: "", name: "", password: "", email: "", entries: 0, joined: "" });
-    localStorage.clear("token");
-    navigate("/signin");
-  };
 
   return (
     <header className="topbar">

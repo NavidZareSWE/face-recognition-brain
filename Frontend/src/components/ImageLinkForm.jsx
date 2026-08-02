@@ -4,7 +4,7 @@ import { AppContext } from "../../context/AppContext";
 
 const isWhitespaceString = (str) => !str.replace(/\s/g, "").length;
 
-const ImageLinkForm = ({ onScan, busy }) => {
+const ImageLinkForm = ({ onScan, onCancel, onResume, onReset, busy, cancelled }) => {
   const [inputValue, setInputValue] = useState("");
   const { BACKEND_URL } = useContext(AppContext);
 
@@ -38,7 +38,7 @@ const ImageLinkForm = ({ onScan, busy }) => {
   };
 
   const onKeyDown = (e) => {
-    if (e.key === "Enter") submit();
+    if (e.key === "Enter" && !busy) submit();
   };
 
   return (
@@ -55,14 +55,31 @@ const ImageLinkForm = ({ onScan, busy }) => {
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={onKeyDown}
         />
-        <button
-          className="btn btn--primary"
-          onClick={submit}
-          disabled={busy}
-        >
+        <button className="btn btn--primary" onClick={submit} disabled={busy}>
           {busy ? "Scanning…" : "Detect faces"}
         </button>
+        {busy && (
+          <button className="btn btn--ghost" onClick={onCancel}>
+            Cancel scan
+          </button>
+        )}
       </div>
+
+      {cancelled && (
+        <div className="scan-form__resume">
+          <span className="scan-form__resume-text">
+            Scan cancelled. Resume it, start over, or paste a different URL.
+          </span>
+          <div className="scan-form__resume-actions">
+            <button className="btn btn--primary" onClick={onResume}>
+              Resume scan
+            </button>
+            <button className="btn btn--ghost" onClick={onReset}>
+              Start over
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
